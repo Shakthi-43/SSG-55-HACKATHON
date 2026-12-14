@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Smart Water Level Detection and Alert System</title>
+<meta name="claude:search" content="Interactive 3D Arduino UNO R3 water level alert project with a transparent tank, breadboard, three LEDs and a buzzer. A slider fills the tank and the LEDs and buzzer react. Includes wiring table, circuit diagram, Arduino code and build steps. Similar to a Tinkercad circuit simulator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--pn:#fff;--ink:#17212b;--mu:#5b6876;--ln:#d5dbe2;--ac:#0a7ea4;--cd:#f3f5f7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151b;--pn:#192029;--ink:#e8edf2;--mu:#93a1b0;--ln:#2a3541;--ac:#38bdf0;--cd:#121a22}}
+:root[data-theme="dark"]{--bg:#10151b;--pn:#192029;--ink:#e8edf2;--mu:#93a1b0;--ln:#2a3541;--ac:#38bdf0;--cd:#121a22}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+h1{font-size:clamp(22px,3.4vw,32px);margin:0;letter-spacing:-.01em}h2{font-size:17px;margin:18px 0 6px}
+header{padding:20px 20px 4px;max-width:1280px;margin:auto}header p{margin:4px 0 0;color:var(--mu);max-width:70ch}
+main{max-width:1280px;margin:auto;padding:12px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.stage{position:relative;background:var(--pn);border:1px solid var(--ln);border-radius:10px;overflow:hidden;min-height:440px;height:62vh;max-height:640px}
+#v{position:absolute;inset:0;touch-action:none;cursor:grab}#v canvas{display:block}
+.cams{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
+.hint{position:absolute;right:12px;top:10px;font-size:12px;color:var(--mu);background:var(--pn);padding:2px 8px;border-radius:6px;border:1px solid var(--ln)}
+button{font:inherit;font-size:13px;padding:5px 11px;border-radius:6px;border:1px solid var(--ln);background:var(--pn);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ac)}button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.ctl{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:16px}
+.big{font:600 56px/1 "IBM Plex Mono",monospace;margin:4px 0}.big small{font-size:24px;color:var(--mu)}
+input[type=range]{width:100%;accent-color:var(--ac);margin:10px 0}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+.chips span{text-align:center;padding:6px 0;border-radius:6px;font-size:12px;font-weight:700;background:var(--cd);color:var(--mu);border:1px solid var(--ln)}
+.rd{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:14px;margin-top:6px}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--cd);border:1px solid var(--ln);margin-right:8px;vertical-align:-2px}
+.mono{font-family:"IBM Plex Mono",monospace}
+.docs{grid-column:1/-1;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:14px 18px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tp{display:none}.tp.on{display:block}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--ln)}th{color:var(--mu);font-weight:600}
+.sc{overflow-x:auto}pre{background:var(--cd);border:1px solid var(--ln);border-radius:8px;padding:12px;overflow-x:auto;font:13px/1.5 "IBM Plex Mono",monospace;margin:8px 0}
+li{margin:4px 0}svg text{font:12px "IBM Plex Mono",monospace;fill:var(--ink)}
+</style></head><body>
+<header><h1>Smart Water Level Detection and Automatic Alert System</h1>
+<p>Arduino UNO R3 reads a water level sensor and lights a green, yellow or red LED. At full level the buzzer sounds. Drag the 3D model to orbit, scroll to zoom, and move the slider to fill the tank.</p></header>
+<main>
+<section class="stage"><div id="v"></div><div class="hint">Drag to orbit, scroll to zoom</div>
+<div class="cams"><button data-c="o" class="on">Overview</button><button data-c="b">Breadboard</button><button data-c="t">Tank</button><button id="lb" class="on">Labels</button></div></section>
+<aside class="ctl">
+<div style="color:var(--mu)">Water level</div><div class="big"><span id="pc">0</span><small>%</small></div>
+<input id="sl" type="range" min="0" max="100" value="0" aria-label="Water level percent">
+<div class="row"><button data-p="0">Empty</button><button data-p="20">Low</button><button data-p="50">Medium</button><button data-p="80">High</button><button data-p="100">Full</button></div>
+<div class="row"><button id="dn">Drain 5%</button><button id="up">Fill 5%</button><button id="au">Auto cycle</button><button id="sn">Sound off</button></div>
+<div class="chips"><span id="s0">LOW</span><span id="s1">MEDIUM</span><span id="s2">HIGH</span><span id="s3">FULL</span></div>
+<div class="rd"><b>Status</b><span id="st">LOW</span><b>Sensor A0</b><span class="mono" id="rw">0</span>
+<b>Green D8</b><span><i class="dot" id="lg"></i><span id="tg">OFF</span></span>
+<b>Yellow D9</b><span><i class="dot" id="ly"></i><span id="ty">OFF</span></span>
+<b>Red D10</b><span><i class="dot" id="lr"></i><span id="tr">OFF</span></span>
+<b>Buzzer D11</b><span><i class="dot" id="lz"></i><span id="tz">OFF</span></span></div>
+<p style="color:var(--mu);font-size:13px;margin:12px 0 0">Thresholds match the Arduino code: sensor reading below 200 is LOW, 200 to 399 MEDIUM, 400 to 539 HIGH, 540 and above FULL.</p>
+</aside>
+<section class="docs"><div class="tabs" id="tb"><button data-t="w" class="on">Wiring table</button><button data-t="d">Circuit diagram</button><button data-t="c">Arduino code</button><button data-t="p">How it works</button><button data-t="s">Build it</button></div>
+<div class="tp on" id="w"><div class="sc"><table><tr><th>From</th><th>To</th><th>Wire</th><th>Purpose</th></tr>
+<tr><td>Arduino 5V</td><td>Sensor +</td><td>Red</td><td>Power the sensor</td></tr>
+<tr><td>Arduino GND</td><td>Sensor −</td><td>Black</td><td>Sensor ground</td></tr>
+<tr><td>Arduino A0</td><td>Sensor S</td><td>Blue</td><td>Analog level signal</td></tr>
+<tr><td>Arduino D8</td><td>220Ω resistor, then green LED anode (long leg)</td><td>Green</td><td>Low level indicator</td></tr>
+<tr><td>Arduino D9</td><td>220Ω resistor, then yellow LED anode</td><td>Yellow</td><td>Medium level indicator</td></tr>
+<tr><td>Arduino D10</td><td>220Ω resistor, then red LED anode</td><td>Orange</td><td>High level indicator</td></tr>
+<tr><td>Arduino D11</td><td>Buzzer positive (+)</td><td>White</td><td>Full level alarm</td></tr>
+<tr><td>LED cathodes (short legs) and buzzer negative</td><td>Breadboard GND rail</td><td>Black</td><td>Return path</td></tr>
+<tr><td>Arduino GND (top header)</td><td>Breadboard GND rail</td><td>Black</td><td>Common ground</td></tr></table></div>
+<p style="color:var(--mu);font-size:13px">In the 3D model the parts sit left to right as buzzer, red, yellow, green so the D11 to D8 wires do not cross. Sensor pin order varies between modules, so match the printed +, − and S labels on yours.</p></div>
+<div class="tp" id="d"><div class="sc"><svg viewBox="0 0 700 390" width="100%" style="min-width:600px" role="img" aria-label="Circuit diagram">
+<rect x="20" y="20" width="150" height="350" rx="8" fill="none" stroke="currentColor" stroke-width="2"/><text x="40" y="45" style="font-weight:700">Arduino UNO R3</text>
+<g stroke-width="2" fill="none"><path d="M170 80H470" stroke="#d33"/><path d="M170 105H470" stroke="#555"/><path d="M170 130H470" stroke="#2a7fff"/>
+<path d="M170 190H260M310 190H380" stroke="#2faa4a"/><path d="M170 240H260M310 240H380" stroke="#e0b400"/><path d="M170 290H260M310 290H380" stroke="#f26a2b"/><path d="M170 340H500" stroke="#bbb"/>
+<path d="M430 190H560M430 240H560M430 290H560" stroke="#555"/><path d="M500 340H560" stroke="#555"/><path d="M560 185V350" stroke="#555"/></g>
+<text x="130" y="84">5V</text><text x="124" y="109">GND</text><text x="130" y="134">A0</text><text x="136" y="194">D8</text><text x="136" y="244">D9</text><text x="130" y="294">D10</text><text x="130" y="344">D11</text>
+<rect x="470" y="62" width="150" height="82" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><text x="482" y="84">Water sensor</text><text x="482" y="104">+ − S</text>
+<g fill="none" stroke="currentColor" stroke-width="2"><rect x="260" y="178" width="50" height="24"/><rect x="260" y="228" width="50" height="24"/><rect x="260" y="278" width="50" height="24"/></g>
+<text x="268" y="195">220Ω</text><text x="268" y="245">220Ω</text><text x="268" y="295">220Ω</text>
+<circle cx="405" cy="190" r="22" fill="#2faa4a"/><circle cx="405" cy="240" r="22" fill="#e0b400"/><circle cx="405" cy="290" r="22" fill="#f26a2b"/>
+<circle cx="500" cy="340" r="26" fill="none" stroke="currentColor" stroke-width="2"/><text x="478" y="344">BUZZ +</text>
+<text x="548" y="372">GND rail</text></svg></div></div>
+<div class="tp" id="c"><button id="cp">Copy code</button><pre id="code">// Smart Water Level Detection and Automatic Alert System
+// Arduino UNO R3 | sensor S to A0 | LEDs D8, D9, D10 | buzzer D11
+
+const int SENSOR = A0;
+const int GREEN_LED = 8, YELLOW_LED = 9, RED_LED = 10, BUZZER = 11;
+
+// Raw ADC limits (0 to about 600). Calibrate with the Serial Monitor.
+const int MEDIUM_AT = 200;
+const int HIGH_AT   = 400;
+const int FULL_AT   = 540;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(GREEN_LED, OUTPUT);
+  pinMode(YELLOW_LED, OUTPUT);
+  pinMode(RED_LED, OUTPUT);
+  pinMode(BUZZER, OUTPUT);
+}
+
+void loop() {
+  long sum = 0;
+  for (int i = 0; i &lt; 10; i++) {      // average 10 readings
+    sum += analogRead(SENSOR);
+    delay(5);
+  }
+  int raw = sum / 10;
+
+  bool low    = raw &lt; MEDIUM_AT;
+  bool medium = raw &gt;= MEDIUM_AT &amp;&amp; raw &lt; HIGH_AT;
+  bool high   = raw &gt;= HIGH_AT;
+  bool full   = raw &gt;= FULL_AT;
+
+  digitalWrite(GREEN_LED,  low);
+  digitalWrite(YELLOW_LED, medium);
+  digitalWrite(RED_LED,    high);      // red stays on at FULL
+  digitalWrite(BUZZER,     full);
+
+  Serial.print("Sensor: ");
+  Serial.print(raw);
+  Serial.print("  Level: ");
+  Serial.println(full ? "FULL" : high ? "HIGH" : medium ? "MEDIUM" : "LOW");
+  delay(200);
+}</pre></div>
+<div class="tp" id="p"><h2>Working principle</h2><ol>
+<li>The sensor has exposed parallel copper traces. Water is slightly conductive, so more of it touching the traces lowers their resistance.</li>
+<li>The module turns that change into a voltage on the S pin. A0 reads it as a number from 0 to 1023, and about 0 to 600 over the sensor’s length.</li>
+<li>The Arduino averages 10 readings to smooth out ripples, then compares the result with three limits.</li>
+<li>Each LED has a 220Ω resistor that keeps current near 10 mA. Green is on below 200, yellow from 200, red from 400.</li>
+<li>At 540 or more (90% of the tank) the red LED stays on and D11 switches the active buzzer on. It needs only a HIGH signal to sound.</li></ol></div>
+<div class="tp" id="s"><h2>Build the physical prototype</h2><ol>
+<li>Gather: Arduino UNO R3, USB cable, full-size breadboard, water level sensor, 3 LEDs, 3 × 220Ω resistors, active buzzer, male-to-male jumpers, a clear plastic container.</li>
+<li>Fix the Arduino and breadboard to a wood or acrylic board with screws or double-sided tape. Keep them well away from the container.</li>
+<li>Run a black jumper from Arduino GND to the breadboard’s blue GND rail.</li>
+<li>Push each LED in with the long leg (anode) toward the resistor and the short leg (cathode) toward the GND rail. Put each 220Ω resistor between its LED and the Arduino pin row.</li>
+<li>Connect D8 to green, D9 to yellow and D10 to red through the resistors. Join each LED’s short leg to the GND rail with a short jumper.</li>
+<li>Plug in the buzzer with its + mark toward D11’s row and the other leg to GND.</li>
+<li>Connect sensor +, − and S to 5V, GND and A0. Stand the sensor upright in the container, with its header above the waterline.</li>
+<li>Upload the code, open the Serial Monitor at 9600 baud, and note the readings when dry and when full. Adjust the three limits to match.</li>
+<li>Fill the container slowly and check that green, yellow, red and the buzzer switch on in order.</li></ol>
+<p style="color:var(--mu);font-size:13px">Keep the header, wires and electronics dry. Take the sensor out of the water when you are not testing, because the traces corrode over time.</p></div>
+</section></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),V3=THREE.Vector3;
+const dark=matchMedia('(prefers-color-scheme:dark)').matches;
+const host=$('v'),sc=new THREE.Scene();sc.background=new THREE.Color(dark?0x10161d:0xdfe6ec);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.shadowMap.enabled=true;ren.setPixelRatio(Math.min(devicePixelRatio,2));host.appendChild(ren.domElement);
+const cam=new THREE.PerspectiveCamera(40,1,.1,300);
+sc.add(new THREE.HemisphereLight(0xffffff,0x556070,.85));
+const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(-14,38,26);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);
+Object.assign(dl.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:100});sc.add(dl);
+const A={x:-14,z:7},B={x:-8,z:-5},T={x:14,z:0};
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.05},o));
+function box(w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;sc.add(m);return m}
+function cyl(r,h,mat,x,y,z,rx=0,rz=0,seg=24){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),mat);m.position.set(x,y,z);m.rotation.set(rx,0,rz);m.castShadow=true;sc.add(m);return m}
+function cv(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t}
+function pl(w,h,t,x,y,z,flat){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.position.set(x,y,z);if(flat)m.rotation.x=-Math.PI/2;sc.add(m);return m}
+const labels=[];function lab(s,x,y,z,w=6){const t=cv(320,64,(g,W,H)=>{g.fillStyle='rgba(20,28,38,.85)';g.beginPath();g.roundRect(0,6,W,52,10);g.fill();g.fillStyle='#fff';g.font='600 30px sans-serif';g.textAlign='center';g.fillText(s,W/2,44)});
+const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));sp.scale.set(w,w/5,1);sp.position.set(x,y,z);sp.renderOrder=9;sc.add(sp);labels.push(sp)}
+function wire(col,pts,r=.07){const p=pts.map(a=>new V3(...a));const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p),48,r,8),M(col,{roughness:.4}));m.castShadow=true;sc.add(m);
+[p[0],p[p.length-1]].forEach(q=>cyl(.04,.5,M(0xd4af37,{metalness:.8,roughness:.3}),q.x,q.y-.2,q.z,0,0,8))}
+// base
+box(44,1.5,26,M(0x9a6a3e,{roughness:.8}),0,.75,0);box(44.4,.25,26.4,M(0x6d4727),0,.1,0);
+pl(20,2.2,cv(1000,110,(g,w,h)=>{g.fillStyle='#1b2733';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='600 44px sans-serif';g.textAlign='center';g.fillText('SMART WATER LEVEL ALERT',w/2,50);g.font='28px sans-serif';g.fillStyle='#8fd0ea';g.fillText('Arduino UNO R3 prototype',w/2,90)}),0,1.52,11.2,true);
+// Arduino
+const AY=2.1,ap=M(0x00868f);box(6.9,.16,5.3,ap,A.x,AY,A.z);
+[[-3,-2.3],[3,-2.3],[-3,2.3],[3,2.3]].forEach(o=>cyl(.2,.5,M(0xc8ccd2,{metalness:.8}),A.x+o[0]*1.0,1.75,A.z+o[1],0,0,12));
+const tn=['SCL','SDA','AREF','GND','13','12','~11','~10','~9','8','7','~6','~5','4','~3','2','TX1','RX0'],bn=['','IOREF','RST','3V3','5V','GND','GND','VIN'],an=['A0','A1','A2','A3','A4','A5'];
+const tx=i=>.45+.3*i+(i>=10?.3:0),bx=i=>1.05+.3*i,ax=k=>3.75+.3*k;
+pl(6.9,5.3,cv(1380,1060,(g,w,h)=>{g.fillStyle='#fff';g.textAlign='center';g.font='bold 20px sans-serif';
+tn.forEach((s,i)=>g.fillText(s,tx(i)*200,118));bn.forEach((s,i)=>g.fillText(s,bx(i)*200,h-100));an.forEach((s,k)=>g.fillText(s,ax(k)*200,h-100));
+g.font='bold 120px sans-serif';g.fillText('ARDUINO',690,520);g.font='bold 80px sans-serif';g.fillText('UNO  R3',690,620);g.font='20px sans-serif';g.fillText('DIGITAL (PWM~)',tx(5)*200,150);g.fillText('POWER',bx(3)*200,h-130);g.fillText('ANALOG IN',ax(2)*200,h-130)}),A.x,AY+.09,A.z,true);
+const hd=M(0x15181c);const hy=AY+.08+.42;
+box(3,.85,.25,hd,A.x-3.45+1.8,hy,A.z-2.65+.25);box(2.4,.85,.25,hd,A.x-3.45+4.8,hy,A.z-2.65+.25);box(2.4,.85,.25,hd,A.x-3.45+2.1,hy,A.z+2.65-.25);box(1.8,.85,.25,hd,A.x-3.45+4.5,hy,A.z+2.65-.25);
+box(1.6,1.1,1.2,M(0xc4cad1,{metalness:.85,roughness:.3}),A.x-3.1,AY+.65,A.z-1.1);box(1.5,1.1,.95,M(0x14171a),A.x-3.0,AY+.65,A.z+1.6);
+box(3.4,.4,.9,M(0x1a1c20),A.x+1.3,AY+.28,A.z+.9);box(.9,.2,.9,M(0x1a1c20),A.x-1.4,AY+.18,A.z-.4);box(.5,.5,.3,M(0xc8ccd2,{metalness:.8}),A.x-1.1,AY+.33,A.z+.2);
+cyl(.28,.12,M(0xc02020),A.x-2.2,AY+.2,A.z-1.6);box(.3,.15,.2,M(0x40e060,{emissive:0x20c040,emissiveIntensity:1}),A.x+1.6,AY+.15,A.z-1.5);
+wire(0x15181c,[[A.x-3.9,2.6,A.z-1.1],[-19,2.5,A.z-1.1],[-22.5,1.8,A.z+1]],.16);box(1.9,.9,.8,M(0x222),A.x-3.9-.9,2.6,A.z-1.1);
+// Breadboard
+box(16.5,.85,5.5,M(0xece6d8,{roughness:.5}),B.x,1.925,B.z);
+pl(16.5,5.5,cv(1650,550,(g,w,h)=>{g.fillStyle='rgba(0,0,0,.14)';g.fillRect(0,255,w,40);const hole=(x,y)=>{g.fillStyle='rgba(30,30,30,.75)';g.fillRect(x-5,y-5,10,10)};
+for(let n=0;n<63;n++){const x=37.5+n*25.4;for(let k=0;k<5;k++){hole(x,275-38-k*25.4);hole(x,275+38+k*25.4)}if(n%5==4){g.fillStyle='#555';g.font='14px sans-serif';g.textAlign='center';g.fillText(n+1,x,262)}}
+[[45,'#2a6fe0'],[70,'#e03a3a'],[h-70,'#2a6fe0'],[h-45,'#e03a3a']].forEach(([y,c],j)=>{g.fillStyle=c;g.fillRect(100,y+(j<2?(j?20:-21):(j==2?-21:20)),1450,4);for(let q=0;q<10;q++)for(let k=0;k<5;k++)hole(149+q*137.4+k*25.4,y)});
+g.fillStyle='#2a6fe0';g.font='bold 22px sans-serif';g.fillText('−',70,52);g.fillStyle='#e03a3a';g.fillText('+',70,77);g.textAlign='left';g.fillStyle='#777';g.font='16px sans-serif';g.fillText('a b c d e | f g h i j',1400,270)}),B.x,2.36,B.z,true);
+// LEDs, resistors, buzzer
+const rc=[0xd22222,0xd22222,0x6b3a1a,0xd4af37],gm=M(0xc8ccd2,{metalness:.85,roughness:.25}),leds={};
+function led(name,col,x){const mat=M(col,{transparent:true,opacity:.88,emissive:col,emissiveIntensity:0,roughness:.2});
+cyl(.3,.1,mat,x,2.41,-5.4);cyl(.25,.5,mat,x,2.7,-5.4);const d=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),mat);d.position.set(x,2.95,-5.4);sc.add(d);
+box(.05,.05,.02,gm,x,2.4,-5.25);cyl(.03,.5,gm,x,2.1,-5.25,0,0,6);cyl(.03,.5,gm,x,2.1,-5.55,0,0,6);
+const li=new THREE.PointLight(col,0,9);li.position.set(x,4,-5.4);sc.add(li);leds[name]={mat,li};
+cyl(.025,1.9,gm,x,2.4,-4.35,Math.PI/2,0,6);cyl(.17,1,M(0xd8b98a),x,2.44,-4.3,Math.PI/2,0,16);
+rc.forEach((c,i)=>cyl(.18,.09,M(c),x,2.44,-4.7+i*.26,Math.PI/2,0,16));}
+const lx={r:-10.4,y:-8,g:-5.6},bzx=-12.8;
+led('r',0xff2a2a,lx.r);led('y',0xffd21a,lx.y);led('g',0x22dd55,lx.g);
+const bzm=cyl(.65,.95,M(0x131517),bzx,2.85,-5.5,0,0,32);box(.3,.3,.3,M(0x050505),bzx,3.34,-5.5);cyl(.03,.5,gm,bzx,2.2,-4.8,0,0,6);cyl(.03,.5,gm,bzx,2.2,-6.2,0,0,6);
+pl(.5,.5,cv(64,64,(g)=>{g.fillStyle='#fff';g.font='bold 60px sans-serif';g.textAlign='center';g.fillText('+',32,52)}),bzx,3.34,-5.1,true);
+const rings=[0,1,2].map(i=>{const r=new THREE.Mesh(new THREE.TorusGeometry(1,.04,6,32),new THREE.MeshBasicMaterial({color:0xff5555,transparent:true,opacity:0}));r.rotation.x=Math.PI/2;r.position.set(bzx,3.7,-5.5);sc.add(r);return r});
+// jumper wires (Arduino top header)
+const pin=i=>[A.x-3.45+tx(i),AY+.08+.9,A.z-2.4];
+const dwire=(col,i,x,k,zz)=>{const p=pin(i);wire(col,[p,[p[0],4.6+k,3],[x,4.4+k,-1],[x,3.2,zz+.8],[x,2.4,zz]])};
+dwire(0x2fb84a,9,lx.g,0,-3.4);dwire(0xf2c200,8,lx.y,.5,-3.4);dwire(0xff7a2b,7,lx.r,1,-3.4);dwire(0xf4f4f4,6,bzx,1.5,-4.5);
+const gy=-7.3,gp=pin(3);wire(0x15181c,[gp,[gp[0]-.6,5.5,0],[-16.1,4.4,-5],[-16.1,2.4,gy]]);
+[[lx.r,-5.7],[lx.y,-5.7],[lx.g,-5.7],[bzx,-6.2]].forEach(([x,z])=>wire(0x15181c,[[x,2.4,z],[x+.35,3,(z+gy)/2],[x,2.4,gy]],.06));
+// Tank
+const TY=1.5,gl=new THREE.MeshPhysicalMaterial({color:0xcfeaff,transparent:true,opacity:.16,roughness:.05,side:THREE.DoubleSide,depthWrite:false});
+box(12,.3,12,M(0x2b3440),T.x,1.65,T.z);const tk=new THREE.Mesh(new THREE.BoxGeometry(10,8,10),gl);tk.position.set(T.x,TY+.3+4,T.z);sc.add(tk);
+const ed=new THREE.LineSegments(new THREE.EdgesGeometry(tk.geometry),new THREE.LineBasicMaterial({color:0x9fd6ee}));ed.position.copy(tk.position);sc.add(ed);
+pl(10,8,cv(500,400,(g,w,h)=>{[[.333,'LOW | MEDIUM','#e0b400'],[.667,'MEDIUM | HIGH','#e05a2a'],[.9,'FULL (buzzer)','#e02020']].forEach(([f,s,c])=>{const y=h-(.3+.3+6.2*f)*50;g.strokeStyle=c;g.lineWidth=3;g.setLineDash([12,8]);g.beginPath();g.moveTo(10,y);g.lineTo(490,y);g.stroke();g.fillStyle=c;g.font='bold 22px sans-serif';g.fillText(s+'  '+Math.round(f*100)+'%',16,y-8)})}),T.x,TY+4.3,T.z+5.03);
+const water=new THREE.Mesh(new THREE.BoxGeometry(9.5,1,9.5),new THREE.MeshPhysicalMaterial({color:0x2aa8ff,transparent:true,opacity:.55,roughness:.1,depthWrite:false}));water.position.set(T.x,2,T.z);sc.add(water);
+// sensor
+const SY=1.8,SH=6.2;box(2,SH,.12,M(0x1f8a52),T.x,SY+SH/2,T.z);
+pl(2,SH,cv(200,620,(g,w,h)=>{g.fillStyle='#e8c34e';for(let i=0;i<10;i++)g.fillRect(25,170+i*43,150,22);g.fillStyle='#fff';g.font='bold 20px sans-serif';g.textAlign='center';g.fillText('WATER',w/2,60);g.fillText('SENSOR',w/2,90)}),T.x,SY+SH/2,T.z+.07);
+box(1.3,.45,.3,hd,T.x,SY+SH+.25,T.z);const sp=[-.4,0,.4];sp.forEach(o=>cyl(.04,.7,gm,T.x+o,SY+SH+.7,T.z,0,0,6));
+pl(2,.5,cv(200,50,(g,w)=>{g.fillStyle='#fff';g.font='bold 30px sans-serif';g.textAlign='center';[['+',50],['−',100],['S',150]].forEach(([s,x])=>g.fillText(s,x,36))}),T.x,SY+SH+.55,T.z+.2);
+const sw=(col,ax2,k,so)=>wire(col,[[ax2,AY+.98,A.z+2.4],[ax2,5+k,10.2],[T.x-8,8+k,9.6],[T.x+so,11+k*.3,4.6],[T.x+so,9.6,1.2],[T.x+so,SY+SH+1.0,T.z]]);
+sw(0xe02020,A.x-3.45+bx(4),0,-.4);sw(0x15181c,A.x-3.45+bx(5),.6,0);sw(0x2a7fff,A.x-3.45+ax(0),1.2,.4);
+lab('Arduino UNO R3',A.x,5.2,A.z+.5,6);lab('Breadboard',B.x,4.6,-8.5,5);lab('Water sensor',T.x,10.8,-3,5.5);lab('Transparent tank',T.x,10.4,5.5,6);
+lab('Buzzer D11',bzx,5,-5.5,5);lab('Red D10',lx.r,4.9,-5.4,4.5);lab('Yellow D9',lx.y,4.3,-5.4,4.5);lab('Green D8',lx.g,4.9,-5.4,4.5);
+// camera
+const P={o:{th:.35,ph:1.0,r:52,tg:[0,3,0]},b:{th:.1,ph:.85,r:25,tg:[-8,2.5,0]},t:{th:-.35,ph:1.15,r:25,tg:[14,5,0]}};
+let cs={th:.35,ph:1,r:52,tg:new V3(0,3,0)},gs={th:.35,ph:1,r:52,tg:new V3(0,3,0)};
+function goTo(k){const p=P[k];Object.assign(gs,{th:p.th,ph:p.ph,r:p.r});gs.tg.set(...p.tg)}
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{goTo(b.dataset.c);document.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x==b))});
+$('lb').onclick=e=>{const o=!e.target.classList.contains('on');e.target.classList.toggle('on',o);labels.forEach(s=>s.visible=o)};
+let dr=null;host.onpointerdown=e=>{dr=[e.clientX,e.clientY];host.setPointerCapture(e.pointerId);host.style.cursor='grabbing'};
+host.onpointermove=e=>{if(!dr)return;gs.th-=(e.clientX-dr[0])*.006;gs.ph=Math.max(.2,Math.min(1.5,gs.ph-(e.clientY-dr[1])*.005));dr=[e.clientX,e.clientY]};
+host.onpointerup=()=>{dr=null;host.style.cursor='grab'};host.addEventListener('wheel',e=>{e.preventDefault();gs.r=Math.max(12,Math.min(80,gs.r*(1+e.deltaY*.001)))},{passive:false});
+new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}).observe(host);
+// simulation
+let pct=0,wl=0,snd=true,ac=null,osc=null,buz=false;
+function setP(p){pct=Math.max(0,Math.min(100,Math.round(p)));$('sl').value=pct;const raw=Math.round(pct*6);
+const s=raw>=540?3:raw>=400?2:raw>=200?1:0,on={g:s==0,y:s==1,r:s>=2,z:s==3};
+$('pc').textContent=pct;$('rw').textContent=raw+' / 1023';$('st').textContent=['LOW','MEDIUM','HIGH','FULL'][s];
+[0,1,2,3].forEach(i=>{const e=$('s'+i);e.style.background=i==s?['#22b45a','#f2c200','#ff6a2b','#e02020'][i]:'';e.style.color=i==s?(i==1?'#222':'#fff'):''});
+[['g','lg','tg','#22dd55'],['y','ly','ty','#ffd21a'],['r','lr','tr','#ff2a2a'],['z','lz','tz','#ff5555']].forEach(([k,d,t,c])=>{$(d).style.background=on[k]?c:'';$(d).style.boxShadow=on[k]?'0 0 9px '+c:'';$(t).textContent=on[k]?(k=='z'?'ON (beeping)':'ON'):'OFF'});
+Object.keys(leds).forEach(k=>{const o=on[k];leds[k].mat.emissiveIntensity=o?1.8:0;leds[k].li.intensity=o?1.6:0});buz=on.z;
+if(buz&&snd&&ac&&!osc){osc=ac.createOscillator();const g=ac.createGain();osc.type='square';osc.frequency.value=2300;g.gain.value=.03;osc.connect(g).connect(ac.destination);osc.start()}
+if((!buz||!snd)&&osc){osc.stop();osc=null}}
+$('sl').oninput=e=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();setP(+e.target.value)};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();setP(+b.dataset.p)});
+$('up').onclick=()=>setP(pct+5);$('dn').onclick=()=>setP(pct-5);
+$('sn').onclick=e=>{snd=!snd;ac=ac||new (window.AudioContext||window.webkitAudioContext)();e.target.textContent=snd?'Sound off':'Sound on';setP(pct)};
+let au=null,dir=1;$('au').onclick=e=>{if(au){clearInterval(au);au=null;e.target.classList.remove('on');return}ac=ac||new (window.AudioContext||window.webkitAudioContext)();e.target.classList.add('on');au=setInterval(()=>{if(pct>=100)dir=-1;if(pct<=0)dir=1;setP(pct+dir)},90)};
+document.querySelectorAll('#tb [data-t]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tb [data-t]').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('.tp').forEach(p=>p.classList.toggle('on',p.id==b.dataset.t))});
+$('cp').onclick=e=>{try{navigator.clipboard.writeText($('code').textContent);e.target.textContent='Copied'}catch(x){e.target.textContent='Select the code and copy'}setTimeout(()=>e.target.textContent='Copy code',1500)};
+const clk=new THREE.Clock();
+(function loop(){requestAnimationFrame(loop);const t=clk.getElapsedTime();
+for(const k of ['th','ph','r'])cs[k]+=(gs[k]-cs[k])*.08;cs.tg.lerp(gs.tg,.08);
+cam.position.set(cs.tg.x+cs.r*Math.sin(cs.ph)*Math.sin(cs.th),cs.tg.y+cs.r*Math.cos(cs.ph),cs.tg.z+cs.r*Math.sin(cs.ph)*Math.cos(cs.th));cam.lookAt(cs.tg);
+wl+=(pct/100-wl)*.1;const h=Math.max(.001,wl*SH);water.scale.y=h;water.position.y=1.8+h/2;water.visible=wl>.003;
+bzm.position.x=bzx+(buz?Math.sin(t*90)*.03:0);
+rings.forEach((r,i)=>{const p=buz?((t*1.4+i/3)%1):0;r.scale.setScalar(.8+p*2.4);r.material.opacity=buz?(1-p)*.7:0});
+ren.render(sc,cam)})();
+setP(0);
+</script></body></html>
